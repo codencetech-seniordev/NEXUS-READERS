@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Reader | Dark Serial Fiction</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --dark-bg: #121212;
+            --darker-bg: #0a0a0a;
+            --dark-card: #1e1e1e;
+            --dark-accent: #2a2a2a;
+            --accent: #00c6ff;
+            --accent-dark: #0072ff;
+            --text-primary: #f0f0f0;
+            --text-secondary: #b0b0b0;
+            --progress-color: #2c5364;
+        }
+
+        body {
+            background: linear-gradient(to bottom, var(--darker-bg), var(--dark-bg));
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            position: relative;
+            padding: 40px 0 60px;
+            overflow: hidden;
+        }
+
+        .header-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: radial-gradient(circle at top right, rgba(12, 36, 58, 0.8), rgba(10, 10, 10, 0.9)),
+                        linear-gradient(to bottom, #0a0a0a, #121212);
+            z-index: -1;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .logo-icon {
+            font-size: 3.5rem;
+            color: var(--accent);
+            margin-bottom: 15px;
+            text-shadow: 0 0 20px rgba(0, 198, 255, 0.5);
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--text-primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: rgba(30, 30, 30, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 18px 28px;
+            text-align: center;
+            min-width: 160px;
+            border: 1px solid rgba(0, 198, 255, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 198, 255, 0.3);
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        /* Main Content */
+        main {
+            padding: 0 0 80px;
+            position: relative;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 50px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 600;
+            position: relative;
+            padding-bottom: 12px;
+        }
+
+        .section-title::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(to right, var(--accent), var(--accent-dark));
+            border-radius: 10px;
+        }
+
+        .stories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+            gap: 35px;
+            margin-top: 40px;
+        }
+
+        .story-card {
+            background: var(--dark-card);
+            border-radius: 18px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .story-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            border-color: rgba(0, 198, 255, 0.25);
+        }
+
+        .card-img {
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+            background: linear-gradient(45deg, #0f2027, #203a43, #2c5364);
+        }
+
+        .genre-label {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            color: var(--accent);
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 6px 18px;
+            border-radius: 20px;
+            z-index: 2;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .card-content {
+            padding: 25px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        .card-author {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .author-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-weight: bold;
+            color: #000;
+            font-size: 1.2rem;
+        }
+
+        .author-name {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .card-excerpt {
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 25px;
+            flex-grow: 1;
+            font-size: 1.05rem;
+        }
+
+        .card-stats {
+            display: flex;
+            gap: 22px;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .read-btn {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: #000;
+            text-align: center;
+            padding: 15px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 700;
+            display: block;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(0, 198, 255, 0.4);
+        }
+
+        .read-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 198, 255, 0.6);
+        }
+
+        .read-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Reading Experience Styles */
+        .story-content {
+            display: none;
+            background: var(--dark-card);
+            border-radius: 20px;
+            padding: 50px 40px 40px;
+            margin-top: 30px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            position: relative;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .content-header {
+            text-align: center;
+            margin-bottom: 45px;
+            position: relative;
+        }
+
+        .content-title {
+            font-size: 2.3rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .chapter-title {
+            font-size: 1.5rem;
+            color: var(--accent);
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .content-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 35px;
+            line-height: 1.7;
+            font-style: italic;
+        }
+
+        .content-meta {
+            display: flex;
+            justify-content: center;
+            gap: 35px;
+            margin-bottom: 35px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+        }
+
+        .meta-icon {
+            color: var(--accent);
+            font-size: 1.2rem;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            margin-bottom: 40px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, var(--accent), var(--accent-dark));
+            border-radius: 10px;
+            width: 0;
+            transition: width 0.5s ease;
+        }
+
+        .chapter-content {
+            line-height: 1.9;
+            font-size: 1.15rem;
+            margin: 0 auto 45px;
+            color: var(--text-primary);
+            font-weight: 350;
+        }
+
+        .chapter-content p {
+            margin-bottom: 30px;
+            text-align: justify;
+        }
+
+        .navigation-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-btn {
+            background: var(--dark-accent);
+            color: var(--text-primary);
+            border: none;
+            padding: 14px 30px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .nav-btn:hover {
+            background: #2d2d2d;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-icon {
+            font-size: 1.1rem;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            color: var(--text-secondary);
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: var(--accent);
+        }
+
+        /* Utility Center */
+        .center-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 70vh;
+            padding: 40px 0;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--darker-bg);
+            padding: 50px 0 30px;
+            margin-top: 60px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .copyright {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            padding-top: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .stories-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .story-content {
+                padding: 40px 25px 35px;
+            }
+            
+            .content-title {
+                font-size: 2rem;
+            }
+            
+            .navigation-controls {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .section-title {
+                font-size: 1.7rem;
+            }
+            
+            .stats {
+                gap: 15px;
+            }
+            
+            .stat-card {
+                min-width: 130px;
+                padding: 15px 20px;
+            }
+            
+            .stat-value {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-bg"></div>
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-book-open logo-icon"></i>
+                    <h1>Nexus Reader</h1>
+                </div>
+                <p class="tagline">Immerse yourself in captivating serialized fiction. Experience stories chapter by chapter in our premium dark theme reader.</p>
+                
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value">248</div>
+                        <div class="stat-label">Stories</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">5,286</div>
+                        <div class="stat-label">Chapters</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">92,415</div>
+                        <div class="stat-label">Readers</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <main>
+            <div class="section-header text-center">
+                <h2 class="section-title">Featured Stories</h2>
+            </div>
+
+            <div class="center-container">
+                <div class="stories-grid">
+                    <div class="story-card" data-story="last-signal">
+                        <div class="card-img">
+                            <div class="genre-label">Sci-Fi</div>
+                        </div>
+                        <div class="card-content">
+                            <h3 class="card-title">The Last Signal</h3>
+                            <div class="card-author">
+                                <div class="author-avatar">AC</div>
+                                <span class="author-name">Alex Chen</span>
+                            </div>
+                            <p class="card-excerpt">Commander Elara Vance receives an impossible signal from a supposedly dead planet. As they investigate, the crew uncovers cosmic secrets that challenge humanity's understanding of the universe.</p>
+                            <div class="card-stats">
+                                <div class="stat-item">
+                                    <i class="fas fa-book"></i>
+                                    <span>12 Chapters</span>
+                                </div>
+                                <div class="stat-item">
+                                    <i class="fas fa-star"></i>
+                                    <span>4.8 (1.2k)</span>
+                                </div>
+                            </div>
+                            <button class="read-btn">
+                                <i class="fas fa-book-reader"></i> Start Reading
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="story-card" data-story="midnight-library">
+                        <div class="card-img" style="background: linear-gradient(45deg, #200122, #6f0000);">
+                            <div class="genre-label">Fantasy</div>
+                        </div>
+                        <div class="card-content">
+                            <h3 class="card-title">Midnight Library</h3>
+                            <div class="card-author">
+                                <div class="author-avatar">SR</div>
+                                <span class="author-name">Sam Rivera</span>
+                            </div>
+                            <p class="card-excerpt">Every midnight, the library reveals books containing unwritten futures. When Emma discovers a book that predicts the end of her world, she must rewrite her story before the final chapter closes.</p>
+                            <div class="card-stats">
+                                <div class="stat-item">
+                                    <i class="fas fa-book"></i>
+                                    <span>18 Chapters</span>
+                                </div>
+                                <div class="stat-item">
+                                    <i class="fas fa-star"></i>
+                                    <span>4.9 (2.4k)</span>
+                                </div>
+                            </div>
+                            <button class="read-btn">
+                                <i class="fas fa-book-reader"></i> Start Reading
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="story-card" data-story="digital-ghosts">
+                        <div class="card-img" style="background: linear-gradient(45deg, #3a7bd5, #00d2ff);">
+                            <div class="genre-label">Cyberpunk</div>
+                        </div>
+                        <div class="card-content">
+                            <h3 class="card-title">Digital Ghosts</h3>
+                            <div class="card-author">
+                                <div class="author-avatar">JK</div>
+                                <span class="author-name">Jordan Kim</span>
+                            </div>
+                            <p class="card-excerpt">In Neo-Shanghai, memories are digital commodities. When hacker Kira discovers her memories are being stolen, she enters a dangerous digital underworld to reclaim her past.</p>
+                            <div class="card-stats">
+                                <div class="stat-item">
+                                    <i class="fas fa-book"></i>
+                                    <span>9 Chapters</span>
+                                </div>
+                                <div class="stat-item">
+                                    <i class="fas fa-star"></i>
+                                    <span>4.7 (890)</span>
+                                </div>
+                            </div>
+                            <button class="read-btn">
+                                <i class="fas fa-book-reader"></i> Start Reading
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="story-content" class="story-content">
+                <button class="close-btn" id="close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+                
+                <div class="content-header">
+                    <h2 class="content-title" id="content-title">The Last Signal</h2>
+                    <h3 class="chapter-title" id="chapter-title">Chapter 1: The Transmission</h3>
+                    <p class="content-subtitle" id="content-subtitle">A deep space explorer receives a mysterious transmission from a planet thought to be uninhabited.</p>
+                    
+                    <div class="content-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-user meta-icon"></i>
+                            <span id="content-author">Alex Chen</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-book meta-icon"></i>
+                            <span id="chapter-count">Chapter 1 of 12</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-clock meta-icon"></i>
+                            <span>12 min read</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                
+                <div class="chapter-content" id="chapter-content">
+                    <p>The void of space stretched endlessly before Commander Elara Vance as she monitored the sensors of the deep space exploration vessel Odyssey. Three years into their mission beyond the Helios Belt, the crew had grown accustomed to the silence, the vast emptiness that surrounded them. That was about to change.</p>
+                    
+                    <p>An alarm blared through the bridge, sharp and insistent. Vance jerked upright in her chair, her eyes scanning the console. "Report!"</p>
+                    
+                    <p>Science Officer Kael Renner's fingers flew across his controls. "Commander, we're receiving an anomalous signal from the Xylos system. It's... structured. Artificial."</p>
+                    
+                    <p>Vance felt her pulse quicken. Xylos III was cataloged as a lifeless rock, incapable of supporting any known lifeform. "Put it through main speakers, minimal gain."</p>
+                    
+                    <p>The bridge filled with a haunting melody—crystalline tones that seemed to vibrate through their very bones rather than just their ears. It was unlike any signal they'd ever encountered, a complex pattern that shifted and evolved even as they listened.</p>
+                    
+                    <p>"Analysis?" Vance asked, unable to tear her gaze from the swirling colors now dancing across the main viewscreen—a visual representation of the signal's complexity.</p>
+                    
+                    <p>"It's modulating on multiple bands simultaneously," Renner said, his voice filled with wonder. "The pattern suggests mathematical sophistication far beyond anything humanity has developed. And it's repeating every 37 seconds with slight variations."</p>
+                    
+                    <p>Lieutenant Marcus Chen spoke up from the navigation station. "Commander, the signal source is coming from Xylos III's southern hemisphere. Sensors show something artificial beneath the surface—massive energy signatures."</p>
+                </div>
+                
+                <div class="navigation-controls">
+                    <button class="nav-btn" id="prev-btn">
+                        <i class="fas fa-arrow-left btn-icon"></i> Previous Chapter
+                    </button>
+                    
+                    <div class="chapter-count" id="chapter-indicator">Chapter 1</div>
+                    
+                    <button class="nav-btn" id="next-btn">
+                        Next Chapter <i class="fas fa-arrow-right btn-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+        
+        <footer>
+            <div class="copyright">
+                &copy; 2023 Nexus Reader | Premium Serialized Fiction Platform
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const storyContent = document.getElementById('story-content');
+            const contentTitle = document.getElementById('content-title');
+            const chapterTitle = document.getElementById('chapter-title');
+            const contentSubtitle = document.getElementById('content-subtitle');
+            const contentAuthor = document.getElementById('content-author');
+            const chapterContent = document.getElementById('chapter-content');
+            const chapterCount = document.getElementById('chapter-count');
+            const progressBar = document.getElementById('progress-bar');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const chapterIndicator = document.getElementById('chapter-indicator');
+            const closeBtn = document.getElementById('close-btn');
+            
+            // Initially hide story content
+            storyContent.style.display = 'none';
+            
+            // Current reading state
+            let currentStory = null;
+            let currentChapterIndex = 0;
+            
+            // Story data with multiple chapters
+            const stories = {
+                'last-signal': {
+                    title: 'The Last Signal',
+                    subtitle: 'A deep space explorer receives a mysterious transmission from a planet thought to be uninhabited.',
+                    author: 'Alex Chen',
+                    chapters: [
+                        {
+                            title: 'Chapter 1: The Transmission',
+                            content: `
+                                <p>The void of space stretched endlessly before Commander Elara Vance as she monitored the sensors of the deep space exploration vessel Odyssey. Three years into their mission beyond the Helios Belt, the crew had grown accustomed to the silence, the vast emptiness that surrounded them. That was about to change.</p>
+                                
+                                <p>An alarm blared through the bridge, sharp and insistent. Vance jerked upright in her chair, her eyes scanning the console. "Report!"</p>
+                                
+                                <p>Science Officer Kael Renner's fingers flew across his controls. "Commander, we're receiving an anomalous signal from the Xylos system. It's... structured. Artificial."</p>
+                                
+                                <p>Vance felt her pulse quicken. Xylos III was cataloged as a lifeless rock, incapable of supporting any known lifeform. "Put it through main speakers, minimal gain."</p>
+                                
+                                <p>The bridge filled with a haunting melody—crystalline tones that seemed to vibrate through their very bones rather than just their ears. It was unlike any signal they'd ever encountered, a complex pattern that shifted and evolved even as they listened.</p>
+                                
+                                <p>"Analysis?" Vance asked, unable to tear her gaze from the swirling colors now dancing across the main viewscreen—a visual representation of the signal's complexity.</p>
+                                
+                                <p>"It's modulating on multiple bands simultaneously," Renner said, his voice filled with wonder. "The pattern suggests mathematical sophistication far beyond anything humanity has developed. And it's repeating every 37 seconds with slight variations."</p>
+                                
+                                <p>Lieutenant Marcus Chen spoke up from the navigation station. "Commander, the signal source is coming from Xylos III's southern hemisphere. Sensors show something artificial beneath the surface—massive energy signatures."</p>
+                            `,
+                            readingTime: '12 min'
+                        },
+                        {
+                            title: 'Chapter 2: First Contact Protocol',
+                            content: `
+                                <p>Vance made her decision quickly. "Set course for Xylos III, standard approach. I want full sensor sweeps. And get Dr. Aris Thorne up here immediately."</p>
+                                
+                                <p>As the Odyssey changed course, Vance stared at the image of the barren planet growing on the viewscreen. The official mission parameters flashed through her mind: survey uninhabited systems, collect mineralogical data. First contact protocols hadn't been seriously discussed since the academy.</p>
+                                
+                                <p>The signal continued its eerie song as they approached orbit. Thorne, the ship's xenologist, arrived on the bridge, his eyes wide as he absorbed the data. "This changes everything," he whispered.</p>
+                                
+                                <p>Vance nodded, her hand hovering over the ship-wide comm. "All hands, this is the Commander. We have detected an artificial signal of unknown origin from Xylos III. Assume Condition Theta. This is not a drill."</p>
+                                
+                                <p>The bridge crew exchanged tense glances as the implications settled over them. Condition Theta—first contact protocol. The simulation they'd all trained for but never expected to use.</p>
+                                
+                                <p>"Renner, begin recording everything. Chen, prepare a probe for atmospheric entry. Thorne, I want your best analysis of that signal's intent."</p>
+                                
+                                <p>The science officer shook his head. "Intent, Commander? It could be anything—a beacon, a warning, or..."</p>
+                                
+                                <p>"Or an invitation," Thorne finished, his eyes alight with possibilities none of them had dared imagine when they left Earth's solar system.</p>
+                            `,
+                            readingTime: '10 min'
+                        },
+                        {
+                            title: 'Chapter 3: Beneath the Surface',
+                            content: `
+                                <p>The probe deployment went smoothly, a sleek, aerodynamic dart slicing through Xylos III's thin atmosphere. On the bridge, everyone watched the feed intently as the probe descended toward the signal's origin point.</p>
+                                
+                                <p>"Entering the target zone now," Chen reported. "Switching to terrain following mode."</p>
+                                
+                                <p>The viewscreen showed a landscape of jagged, rust-colored rock formations under a pale yellow sky. As the probe approached the coordinates, a geometric pattern became visible—a perfect hexagon carved into the planet's surface, nearly a kilometer across.</p>
+                                
+                                <p>"Energy readings spiking!" Renner called out. "The pattern is reacting to the probe's approach!"</p>
+                                
+                                <p>The hexagon began to glow with a soft blue light, and the center portion started descending, revealing a perfectly circular shaft that plunged deep into the planet.</p>
+                                
+                                <p>"It's an entrance," Vance breathed. "Send the probe inside."</p>
+                                
+                                <p>As the probe descended into the shaft, the walls illuminated with the same blue light, revealing intricate patterns that seemed to flow like liquid metal. The signal's intensity increased, now accompanied by new harmonic frequencies that resonated through the ship.</p>
+                                
+                                <p>"Commander, we're receiving a new transmission pattern," Renner said. "It appears to be a map... or a schematic of some kind."</p>
+                            `,
+                            readingTime: '14 min'
+                        }
+                    ]
+                },
+                'midnight-library': {
+                    title: 'Midnight Library',
+                    subtitle: 'Every night at midnight, the library opens its doors to stories that never were.',
+                    author: 'Sam Rivera',
+                    chapters: [
+                        {
+                            title: 'Chapter 1: The Librarian',
+                            content: `
+                                <p>The grandfather clock in the entrance hall struck twelve, its deep chimes reverberating through the empty library. Emma Carter held her breath as she always did at this moment. The air shimmered, and the bookshelves began to rearrange themselves, sliding noiselessly into new configurations that hadn't existed moments before.</p>
+                                
+                                <p>She walked down the newly formed aisle between shelves that glowed with a soft, internal light. The spines of the books here bore titles written in shifting, iridescent ink—stories that didn't exist in the waking world. This was the Midnight Library, a place between possibilities, and Emma was its reluctant guardian.</p>
+                                
+                                <p>Tonight, a new book pulsed with urgent light on the central lectern. Its cover was deep blue, studded with silver constellations that moved in slow orbits. The title read: "The Chronicles of Atheria: Volume VII - The Shattered Realm."</p>
+                                
+                                <p>Emma traced the embossed letters. "Volume Seven? But we only have up to Volume Five." Her voice echoed strangely in the magical space.</p>
+                            `
+                        },
+                        {
+                            title: 'Chapter 2: The Shattered Realm',
+                            content: `
+                                <p>Emma opened the book. The pages were blank except for the first chapter title: "The Fall of Silver Spire." As she watched, words began to bleed onto the page as if written by an invisible hand. She read aloud:</p>
+                                
+                                <p>The skies rained fire as the Herald's fleet descended upon Silver Spire. Elara stood atop the highest tower, her staff raised in defiance, but the protective wards shattered like glass under the onslaught. In that moment, she knew—history had taken a wrong turn.</p>
+                                
+                                <p>The writing stopped abruptly. Emma looked up at Alistair. "What happens next?"</p>
+                                
+                                <p>The ghostly curator hovered closer. "That depends entirely on you, Guardian. This future hasn't been fixed yet. The Midnight Library presents possibilities—potential futures that could be, if someone doesn't intervene."</p>
+                            `
+                        }
+                    ]
+                },
+                'digital-ghosts': {
+                    title: 'Digital Ghosts',
+                    subtitle: 'In a world where memories can be digitized, a hacker discovers someone has been stealing hers.',
+                    author: 'Jordan Kim',
+                    chapters: [
+                        {
+                            title: 'Chapter 1: Memory Thief',
+                            content: `
+                                <p>The neon glow of Neo-Shanghai reflected in the rain-slick streets as Kira slipped through the crowded marketplace. Her neural implant pinged—another encrypted message from her anonymous client. She ducked into a ramen stall, the scent of broth and synthetic meat filling her nostrils as she accessed the message.</p>
+                                
+                                <p>"Memory theft confirmed. Pattern matches your case. Meet at coordinates."</p>
+                            `
+                        }
+                    ]
+                }
+            };
+            
+            // Set up read buttons
+            document.querySelectorAll('.story-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const storyId = this.getAttribute('data-story');
+                    const story = stories[storyId];
+                    
+                    if (story) {
+                        currentStory = story;
+                        currentChapterIndex = 0;
+                        
+                        // Hide story cards
+                        document.querySelector('.stories-grid').style.display = 'none';
+                        
+                        // Show story content
+                        renderChapter();
+                        
+                        // Scroll to story content
+                        storyContent.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+            });
+            
+            // Render the current chapter
+            function renderChapter() {
+                const chapter = currentStory.chapters[currentChapterIndex];
+                
+                contentTitle.textContent = currentStory.title;
+                chapterTitle.textContent = chapter.title;
+                contentSubtitle.textContent = currentStory.subtitle;
+                contentAuthor.textContent = currentStory.author;
+                chapterContent.innerHTML = chapter.content;
+                
+                // Update chapter info
+                chapterCount.textContent = `Chapter ${currentChapterIndex + 1} of ${currentStory.chapters.length}`;
+                chapterIndicator.textContent = `Chapter ${currentChapterIndex + 1}`;
+                
+                // Update progress bar
+                const progressPercent = ((currentChapterIndex + 1) / currentStory.chapters.length) * 100;
+                progressBar.style.width = `${progressPercent}%`;
+                
+                // Enable/disable navigation buttons
+                prevBtn.disabled = currentChapterIndex === 0;
+                nextBtn.disabled = currentChapterIndex === currentStory.chapters.length - 1;
+                
+                // Show story content
+                storyContent.style.display = 'block';
+            }
+            
+            // Navigation events
+            prevBtn.addEventListener('click', function() {
+                if (currentChapterIndex > 0) {
+                    currentChapterIndex--;
+                    renderChapter();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            });
+            
+            nextBtn.addEventListener('click', function() {
+                if (currentChapterIndex < currentStory.chapters.length - 1) {
+                    currentChapterIndex++;
+                    renderChapter();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            });
+            
+            // Close button
+            closeBtn.addEventListener('click', function() {
+                storyContent.style.display = 'none';
+                document.querySelector('.stories-grid').style.display = 'grid';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            
+            // Add hover effects to story cards
+            const storyCards = document.querySelectorAll('.story-card');
+            storyCards.forEach(card => {
+                card.addEventListener('mouseenter', () => {
+                    card.style.transform = 'translateY(-12px)';
+                    card.style.boxShadow = '0 20px 40px rgba(0, 0, 0, 0.5)';
+                });
+                
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'translateY(0)';
+                    card.style.boxShadow = '0 12px 25px rgba(0, 0, 0, 0.4)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
